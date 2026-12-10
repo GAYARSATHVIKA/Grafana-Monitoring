@@ -1,0 +1,37 @@
+name: Grafana Monitoring Lab
+
+on:
+  push:
+    branches:
+      - feature/grafana
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Validate Grafana Project
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+
+      - name: Validate Python Syntax
+        run: python -m py_compile grafanaSetup.py
+
+      - name: Verify Prometheus Configuration
+        run: |
+          test -f Prometheus/prometheus.yml
+          echo "Prometheus configuration file found successfully"
+
+      - name: Workflow Completed
+        run: echo "Grafana Monitoring Lab completed successfully!"
